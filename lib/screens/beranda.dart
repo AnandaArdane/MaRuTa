@@ -135,9 +135,9 @@ class BerandaScreen extends StatelessWidget {
         if (!i.tracking || i.predicted == null) continue;
         final d = s.daysLeft(i)!;
         if (d <= 7 || s.justDone.contains(i.id)) out.add(i);
-      } else if (i.kind == Kind.sekali && i.due != null) {
+      } else if (i.due != null) {
         final d = diffDays(t, i.due!);
-        if ((d >= 1 && d <= 7 && i.doneAt == null) || s.justDone.contains(i.id)) {
+        if ((d >= 1 && d <= 7 && !s.isDoneToday(i)) || s.justDone.contains(i.id)) {
           out.add(i);
         }
       }
@@ -324,7 +324,9 @@ class _UrgentCard extends StatelessWidget {
           ] else
             Expanded(
                 child: Text(
-                    'Rencana ${hariPenuh[when.weekday % 7]}, ${fmtDM(when)}',
+                    item.kind == Kind.rutin
+                        ? '${rutinDesc(item)} · ${hariPenuh[when.weekday % 7]}, ${fmtDM(when)}'
+                        : 'Rencana ${hariPenuh[when.weekday % 7]}, ${fmtDM(when)}',
                     style: ts(13, 600, color: AppColors.textSecondary))),
           const SizedBox(width: 10),
           if (!done)

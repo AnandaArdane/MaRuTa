@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maruta/core/dates.dart';
+import 'package:maruta/data/models.dart';
 import 'package:maruta/data/store.dart';
 import 'package:maruta/main.dart';
 
@@ -114,5 +115,14 @@ void main() {
     final it = s.items.single;
     expect(it.due, day(2026, 12, 4));
     expect(it.freq.toString(), 'Freq.mingguan');
+  });
+
+  testWidgets('Rutin 7 hari ke depan muncul di Segera', (t) async {
+    final s = demoStore();
+    s.items.add(Item(
+        id: 'x', name: 'Beli ikan', kind: Kind.rutin, freq: Freq.mingguan, due: day(2026, 12, 10)));
+    await pumpApp(t, s);
+    await t.ensureVisible(find.text('Beli ikan'));
+    expect(find.text('Beli ikan'), findsOneWidget);
   });
 }
