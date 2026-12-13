@@ -340,6 +340,21 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Jadwal rutin berikutnya setelah hari ini sampai [until] (paling banyak 8).
+  /// Dihitung dari jadwal sekarang dengan jarak ulangan, dipakai untuk menampilkan ke depan.
+  List<Day> upcoming(Item it, Day until) {
+    final out = <Day>[];
+    if (it.kind != Kind.rutin || it.due == null) return out;
+    final f = it.freq ?? Freq.mingguan;
+    var d = it.due!;
+    if (!d.isAfter(today)) d = nextRutin(it, today);
+    while (!d.isAfter(until) && out.length < 8) {
+      out.add(d);
+      d = stepDay(d, f, it.n);
+    }
+    return out;
+  }
+
   // ----------------------------------------------------------------- tawaran
   /// Barang sekali pakai yang sudah dibeli 2x atau lebih, belum ada di rak.
   ({String name, Day last, Day prev})? get offer {
