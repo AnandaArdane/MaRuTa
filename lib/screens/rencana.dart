@@ -14,9 +14,10 @@ import 'ubah.dart';
 
 /// Satu entri di linimasa Rencana.
 class _Entry {
-  _Entry(this.item, this.date);
+  _Entry(this.item, this.date, {this.projected = false});
   final Item item;
   final Day? date; // null = tanpa tanggal
+  final bool projected; // jadwal rutin berikutnya, belum bisa dicentang
 }
 
 class RencanaScreen extends StatefulWidget {
@@ -43,6 +44,14 @@ class _RencanaScreenState extends State<RencanaScreen> {
         continue;
       } else {
         out.add(_Entry(i, i.due));
+      }
+      if (i.kind == Kind.rutin) {
+        final t = s.today;
+        final until = DateTime(t.year, t.month + 2, 0);
+        final mainDate = out.isEmpty ? null : out.last.date;
+        for (final d in s.upcoming(i, until)) {
+          if (d != mainDate) out.add(_Entry(i, d, projected: true));
+        }
       }
     }
     out.sort((a, b) {
@@ -339,6 +348,7 @@ class _Card extends StatelessWidget {
           ] else
             Expanded(child: Text(note, style: ts(13, 600, color: AppColors.textSecondary))),
           const SizedBox(width: 10),
+          if (!entry.projected)
           SmallPill(done ? 'Urungkan' : (rak ? 'Beli hari ini' : 'Sudah beli'),
               bg: done ? const Color(0x00000000) : AppColors.surface,
               fg: done ? AppColors.textSecondary : AppColors.textPrimary,

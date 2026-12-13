@@ -125,4 +125,16 @@ void main() {
     await t.ensureVisible(find.text('Beli ikan'));
     expect(find.text('Beli ikan'), findsOneWidget);
   });
+
+  testWidgets('Rutin mingguan tampil juga di jadwal berikutnya', (t) async {
+    final s = AppStore(clock: () => day(2026, 12, 13));
+    s.items.add(Item(
+        id: 'g', name: 'Galon', kind: Kind.rutin, freq: Freq.mingguan, due: day(2026, 12, 13)));
+    await pumpApp(t, s);
+    expect(find.text('Galon'), findsNWidgets(2)); // Hari ini dan Segera (20 Des)
+    await tapText(t, 'Rencana');
+    expect(ft('Minggu depan'), findsOneWidget);
+    expect(ft('Sisa Desember'), findsOneWidget);
+    expect(ft('Bulan depan'), findsOneWidget);
+  });
 }
