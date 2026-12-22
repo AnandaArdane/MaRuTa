@@ -120,32 +120,35 @@ class BerandaScreen extends StatelessWidget {
             Text('Belum ada yang perlu dibeli dalam 7 hari.',
                 style: ts(14, 400, color: AppColors.textSecondary))
           else
-            for (final u in urgent) _UrgentCard(item: u),
+            for (final u in urgent) _UrgentCard(item: u.$1, at: u.$2),
         ]),
       ),
     ]);
   }
 
   /// Barang yang perlu dibeli dalam 7 hari ke depan, plus yang baru dicatat.
-  List<Item> _urgent(AppStore s) {
+  List<(Item, Day)> _urgent(AppStore s) {
     final t = s.today;
-    final out = <Item>[];
+    final out = <(Item, Day)>[];
     for (final i in s.items) {
       if (i.kind == Kind.stok) {
         if (!i.tracking || i.predicted == null) continue;
         final d = s.daysLeft(i)!;
-        if (d <= 7 || s.justDone.contains(i.id)) out.add(i);
+        if (d <= 7 || s.justDone.contains(i.id)) out.add((i, i.predicted!));
       } else if (i.due != null) {
         final d = diffDays(t, i.due!);
         if ((d >= 1 && d <= 7 && !s.isDoneToday(i)) || s.justDone.contains(i.id)) {
-          out.add(i);
+          out.add((i, i.due!));
+        }
+      }
+      // Jadwal rutin berikutnya yang jatuh dalam 7 hari (selain yang sudah masuk di atas).
+      if (i.kind == Kind.rutin) {
+        for (final d in s.upcoming(i, addDays(t, 7))) {
+          if (!out.any((e) => e.$1 == i && e.$2 == d)) out.add((i, d));
         }
       }
     }
-    int days(Item i) => i.kind == Kind.stok
-        ? (s.daysLeft(i) ?? 99).clamp(0, 99)
-        : diffDays(t, i.due!).clamp(0, 99);
-    out.sort((a, b) => days(a).compareTo(days(b)));
+    out.sort((a, b) => diffDays(t, a.$2).clamp(0, 99).compareTo(diffDays(t, b.$2).clamp(0, 99)));
     return out;
   }
 }
@@ -275,18 +278,18 @@ class _Offer extends StatelessWidget {
 }
 
 class _UrgentCard extends StatelessWidget {
-  const _UrgentCard({required this.item});
+  const _UrgentCard({required this.item, required this.at});
   final Item item;
+  final Day at;
 
   @override
   Widget build(BuildContext context) {
     final s = StoreScope.of(context);
     final rak = item.kind == Kind.stok;
-    final done = s.isDoneToday(item);
-    final d = rak
-        ? (s.daysLeft(item) ?? 0).clamp(0, 99)
-        : diffDays(s.today, item.due ?? s.today).clamp(0, 99);
-    final Day when = rak ? item.predicted! : item.due!;
+    final projected = !rak && at != item.due;
+    final done = !projected && s.isDoneToday(item);
+    final d = diffDays(s.today, at).clamp(0, 99);
+    final Day when = at;
     final sub = done ? 'Dicatat hari ini' : whenWord(d, when);
     final num = done ? (rak ? '${item.cycle ?? '–'}' : '–') : '$d';
     final pct = done ? 100 : s.pctLeft(item);
@@ -329,7 +332,9 @@ class _UrgentCard extends StatelessWidget {
                         : 'Rencana ${hariPenuh[when.weekday % 7]}, ${fmtDM(when)}',
                     style: ts(13, 600, color: AppColors.textSecondary))),
           const SizedBox(width: 10),
-          if (!done)
+          if (projected)
+            const SizedBox.shrink()
+          else if (!done)
             SmallPill(rak ? 'Beli hari ini' : 'Sudah beli', onTap: () => s.buy(item))
           else
             Container(
