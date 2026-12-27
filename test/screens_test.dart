@@ -138,6 +138,23 @@ void main() {
     expect(s.items.single.due, day(2026, 12, 10));
   });
 
+  testWidgets('Beli sekali saja: bisa pilih tanggal dari kalender', (t) async {
+    final s = AppStore(clock: () => day(2026, 12, 3));
+    await pumpApp(t, s);
+    await t.tap(find.bySemanticsLabel('Catat pembelian'));
+    await t.pumpAndSettle();
+    await tapText(t, 'Beli sekali saja');
+    await tapText(t, 'Lanjut');
+    await t.enterText(find.byType(TextField), 'Baterai');
+    await t.pumpAndSettle();
+    await tapText(t, 'Lanjut');
+    await tapText(t, 'Pilih tanggal');
+    await t.tap(find.bySemanticsLabel(RegExp(r'^10 Desember')));
+    await t.pumpAndSettle();
+    await tapText(t, 'Simpan rencana');
+    expect(s.items.single.due, day(2026, 12, 10));
+  });
+
   testWidgets('Tambah rutin lewat Rutin, lalu Ubah', (t) async {
     final s = AppStore(clock: () => day(2026, 12, 3));
     await pumpApp(t, s);

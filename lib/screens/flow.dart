@@ -154,7 +154,7 @@ class _FlowScreenState extends State<FlowScreen> {
       _WOpt('mingdep', 'Minggu depan', addDays(we, 1), 'minggu depan',
           '${hariPenuh[addDays(we, 1).weekday % 7]} ${addDays(we, 1).day} – ${hariPenuh[addDays(we, 7).weekday % 7]} ${addDays(we, 7).day} ${bulanSingkat[addDays(we, 7).month - 1]}'),
       _WOpt('bulan', 'Bulan depan', nm, 'bulan depan', 'Diingatkan 1 ${bulanPenuh[nm.month - 1]}'),
-      if (_editing || _type == Kind.rutin) _cal(),
+      _cal(),
     ];
   }
 
