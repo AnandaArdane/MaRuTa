@@ -108,7 +108,9 @@ void main() {
     await t.enterText(find.byType(TextField), 'Gas LPG 3 kg');
     await t.pumpAndSettle();
     await tapText(t, 'Lanjut');
+    await expectLater(find.byType(MarutaApp), matchesGoldenFile('goldens/tambah_kapan_stok.png'));
     await tapText(t, 'Pilih tanggal');
+    await expectLater(find.byType(MarutaApp), matchesGoldenFile('goldens/tambah_kalender_stok.png'));
     await t.tap(find.bySemanticsLabel(RegExp(r'^1 Desember')));
     await t.pumpAndSettle();
     await tapText(t, 'Simpan pembelian');
@@ -124,7 +126,9 @@ void main() {
     await t.pumpAndSettle();
     await tapText(t, 'Lanjut');
     expect(find.text('Hari ini'), findsOneWidget);
+    await expectLater(find.byType(MarutaApp), matchesGoldenFile('goldens/tambah_kapan_rutin.png'));
     await tapText(t, 'Pilih tanggal');
+    await expectLater(find.byType(MarutaApp), matchesGoldenFile('goldens/tambah_kalender_rutin.png'));
     await t.tap(find.bySemanticsLabel(RegExp(r'^10 Desember')));
     await t.pumpAndSettle();
     await tapText(t, 'Lanjut');
