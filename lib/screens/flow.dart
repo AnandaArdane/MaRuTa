@@ -140,12 +140,13 @@ class _FlowScreenState extends State<FlowScreen> {
         _WOpt('today', 'Hari ini', t, 'hari ini', _dd(t)),
         _WOpt('yday', 'Kemarin', addDays(t, -1), 'kemarin', _dd(addDays(t, -1))),
         _WOpt('lusa', '2 hari lalu', addDays(t, -2), '2 hari lalu', _dd(addDays(t, -2))),
-        if (_editing) _cal(),
+        _cal(),
       ];
     }
     final we = s.weekEnd;
     final nm = DateTime(t.year, t.month + 1, 1);
     return [
+      if (_type == Kind.rutin) _WOpt('today', 'Hari ini', t, 'hari ini', _dd(t)),
       if (_type != Kind.rutin)
         _WOpt('nanti', 'Nanti', t, 'nanti (tanpa tanggal)', 'Masuk daftar tanpa tanggal'),
       _WOpt('besok', 'Besok', addDays(t, 1), 'besok', _dd(addDays(t, 1))),
@@ -153,7 +154,7 @@ class _FlowScreenState extends State<FlowScreen> {
       _WOpt('mingdep', 'Minggu depan', addDays(we, 1), 'minggu depan',
           '${hariPenuh[addDays(we, 1).weekday % 7]} ${addDays(we, 1).day} – ${hariPenuh[addDays(we, 7).weekday % 7]} ${addDays(we, 7).day} ${bulanSingkat[addDays(we, 7).month - 1]}'),
       _WOpt('bulan', 'Bulan depan', nm, 'bulan depan', 'Diingatkan 1 ${bulanPenuh[nm.month - 1]}'),
-      if (_editing) _cal(),
+      if (_editing || _type == Kind.rutin) _cal(),
     ];
   }
 

@@ -98,6 +98,42 @@ void main() {
     expect(s.items.single.purchases, [day(2026, 12, 3)]);
   });
 
+  testWidgets('Beli kalau mau habis: bisa pilih tanggal beli dari kalender', (t) async {
+    final s = AppStore(clock: () => day(2026, 12, 3));
+    await pumpApp(t, s);
+    await t.tap(find.bySemanticsLabel('Catat pembelian'));
+    await t.pumpAndSettle();
+    await tapText(t, 'Beli kalau mau habis');
+    await tapText(t, 'Lanjut');
+    await t.enterText(find.byType(TextField), 'Gas LPG 3 kg');
+    await t.pumpAndSettle();
+    await tapText(t, 'Lanjut');
+    await tapText(t, 'Pilih tanggal');
+    await t.tap(find.bySemanticsLabel(RegExp(r'^1 Desember')));
+    await t.pumpAndSettle();
+    await tapText(t, 'Simpan pembelian');
+    expect(s.items.single.purchases, [day(2026, 12, 1)]);
+  });
+
+  testWidgets('Beli sesuai jadwal: ada Hari ini dan Pilih tanggal', (t) async {
+    final s = AppStore(clock: () => day(2026, 12, 3));
+    await pumpApp(t, s);
+    await tapText(t, 'Rutin');
+    await tapText(t, 'Tambah belanja rutin');
+    await t.enterText(find.byType(TextField), 'Galon air');
+    await t.pumpAndSettle();
+    await tapText(t, 'Lanjut');
+    expect(find.text('Hari ini'), findsOneWidget);
+    await tapText(t, 'Pilih tanggal');
+    await t.tap(find.bySemanticsLabel(RegExp(r'^10 Desember')));
+    await t.pumpAndSettle();
+    await tapText(t, 'Lanjut');
+    await tapText(t, 'Mingguan');
+    await tapText(t, 'Tetap di tanggal jadwal');
+    await tapText(t, 'Simpan belanja rutin');
+    expect(s.items.single.due, day(2026, 12, 10));
+  });
+
   testWidgets('Tambah rutin lewat Rutin, lalu Ubah', (t) async {
     final s = AppStore(clock: () => day(2026, 12, 3));
     await pumpApp(t, s);
